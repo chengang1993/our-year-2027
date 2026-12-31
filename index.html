@@ -91,6 +91,29 @@
     </section>
   </main>
 
+  <!-- New Year show: fullscreen particle countdown; at zero the same tab opens 《鲸过零点》. -->
+  <section class="newyear" id="newYearPhase" role="dialog" aria-modal="true" aria-label="新岁焰火：五秒粒子倒数" data-stage="idle" tabindex="-1" hidden>
+    <canvas class="newyear__particles" id="newYearParticles" aria-hidden="true" hidden></canvas>
+    <div class="newyear__amber" aria-hidden="true"></div>
+    <header class="newyear__masthead">
+      <span class="newyear__mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.4l2.2 7.4 7.4 2.2-7.4 2.2L12 21.6l-2.2-7.4L2.4 12l7.4-2.2z" fill="currentColor"/></svg></span>
+      <span><b>一页 · 一年</b><small id="newYearMode">新岁将至 · 零点倒数</small></span>
+    </header>
+    <div class="newyear__stage">
+      <div class="newyear__clock" aria-hidden="true">
+        <div class="newyear__ring" id="newYearRing"><svg viewBox="0 0 420 420" aria-hidden="true"><circle cx="210" cy="210" r="190" class="newyear__ring-bed"/><circle cx="210" cy="210" r="190" pathLength="100" class="newyear__ring-arc"/></svg><span class="newyear__count" id="newYearCountLayer"><span id="newYearCount"></span></span></div>
+      </div>
+      <p class="newyear__eyebrow"><i></i><span>TO THE NEW YEAR, WITH YOU</span><i></i></p>
+      <h2 class="newyear__title" id="newYearLabel"></h2>
+      <p class="sr-only" id="newYearCountAria" aria-live="assertive" aria-atomic="true"></p>
+    </div>
+    <p class="newyear__status" id="newYearTip" role="status" aria-live="polite"></p>
+    <div class="newyear__controls" id="newYearControls" role="group" aria-label="新岁焰火控制">
+      <button type="button" class="newyear__go" id="newYearGo" hidden>点这里去放烟花</button>
+      <button type="button" class="newyear__exit" id="newYearExit">回到相册 <span aria-hidden="true">↗</span></button>
+    </div>
+  </section>
+
   <div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-label="我们的年度放映" hidden data-gate-inert>
     <div class="cinema__ambient" aria-hidden="true"></div>
     <header class="cinema__head">
@@ -147,6 +170,7 @@
   <script src="story.js" defer></script>
   <script src="chat-echo.js" defer></script>
   <script src="music.js" defer></script>
+  <script src="newyear.js" defer></script>
   <script src="gate.js" defer></script>
 </body>
 </html>

@@ -643,6 +643,15 @@
     document.documentElement.classList.toggle('overlay-open', !!(inert && (lb.open || cinemaState.open)));
     if (echoMotion) echoMotion.setObscured(inert);
   }
+  // New Year takeover is a separate full-screen experience. Only one dialog/effect is live at a time.
+  document.addEventListener('ouryear:newyear-open', () => {
+    if (lb.open) closeLightbox();
+    if (cinemaState.open) closeCinema();
+    if (echoMotion) echoMotion.setObscured(true);
+  });
+  document.addEventListener('ouryear:newyear-close', () => {
+    if (echoMotion) echoMotion.setObscured(!!(lb.open || cinemaState.open));
+  });
   window.addEventListener('keydown', (e) => {
     const overlay = lb.open ? lightbox : (cinemaState.open ? cinema : null);
     if (!overlay) return;
@@ -786,6 +795,9 @@
   function autoCelebrate() {
     if (autoCelebrated) return;
     autoCelebrated = true;
+    // The real New Year controller owns its own midnight trigger. Do not start the
+    // retired chapter-2D show underneath the fullscreen particle countdown / whale film.
+    if (window.OurYearNewYear && typeof window.OurYearNewYear.preview === 'function') return;
     if (window.OUR_YEAR_FX) window.OUR_YEAR_FX.celebrateShow();
   }
 
@@ -824,7 +836,10 @@
       return;
     }
     const again = e.target.closest('#againBtn');
-    if (again) { if (window.OUR_YEAR_FX) window.OUR_YEAR_FX.celebrateShow(true); }
+    if (again) {
+      if (window.OurYearNewYear && typeof window.OurYearNewYear.replay === 'function') { window.OurYearNewYear.replay(); return; }
+      if (window.OUR_YEAR_FX) window.OUR_YEAR_FX.celebrateShow(true);
+    }
   });
 
   // A verified fact from 小刚's archive: 2022-12-30, the day this story began.

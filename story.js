@@ -293,6 +293,13 @@ window.OUR_YEAR = {
     afterTitle: [{ text: '新年快乐，' }, { text: '今年还要有你。', accent: true }],
     afterCopy: '2026，谢谢宝贝出现在小刚的相册里。2027，小圆，请继续和我一起，把平常的日子存成回忆。',
     againLabel: '再放一场烟花',
+    // Shared hopes for the new year, drawn from the wishes already written in this album.
+    newYear: {
+      name: '小刚与小圆',
+      hope: '平安喜乐，年年有你我',
+      split: 5,
+      description: '零点前最后 5 秒是粒子倒数；零点后自动播放《鲸过零点》，第 17 秒亮起我们的名字，片尾落下这句期许。'
+    },
     footerLeft: '一页 · 一年 · 给小圆与小刚',
     footerCenter: '2026 → 2027',
     footerRight: 'ALL MY LOVE, FOR THE NEXT YEAR'
