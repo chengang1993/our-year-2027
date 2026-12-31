@@ -1,7 +1,7 @@
 /*
  * 一页 · 一年 — 入场暗号（前端体验门槛）
  * ------------------------------------------------------------
- * 答对后才会加载 app.js、渲染纪念册。
+ * 输入“小圆”直接看五秒粒子倒数与《鲸过零点》；输入“池故”才会加载 app.js、渲染纪念册。
  * 注意：这是静态 GitHub Pages 上的“猜暗号”体验，不是加密或真正的访问控制；
  * 页面源码、照片、文字和音频仍在公开仓库中。请勿把它当作隐私保护措施。
  */
@@ -19,6 +19,7 @@
 
   // 用户指定：输入“池故”才能进入（页面里其他署名仍用小刚）。
   const PASSPHRASE = '池故';
+  const SHOW_DIRECT = '小圆';
   let busy = false;
   let appPromise = null;
   let feedbackTimer = 0;
@@ -81,6 +82,25 @@
       return;
     }
 
+    // “小圆”是看新岁焰火的直达入口，不打开相册、不加载 app.js、不启动相册音乐。
+    if (answer === SHOW_DIRECT) {
+      const show = window.OurYearNewYear;
+      if (!show || typeof show.startFromGate !== 'function' || show.startFromGate() !== true) {
+        setFeedback('新岁焰火暂时没准备好，请刷新页面后再试一次。', 'error');
+        shake();
+        input.focus({ preventScroll: true });
+        return;
+      }
+      busy = true;
+      input.readOnly = true;
+      submit.disabled = true;
+      gate.setAttribute('aria-busy', 'true');
+      submitText.textContent = '正在倒数';
+      setFeedback('小圆，带你去新岁焰火。', 'ok');
+      card.classList.remove('is-wrong');
+      return;
+    }
+
     if (answer !== PASSPHRASE) {
       setFeedback('这个暗号好像不对，再想一想～', 'error');
       shake();
@@ -137,6 +157,22 @@
     if (busy) return;
     if (feedback.classList.contains('is-error')) setFeedback('');
     card.classList.remove('is-wrong');
+  });
+
+  // Esc 或倒计时里的“回到相册”只关闭焰火层并回到暗号卡；相册没有因此被解锁。
+  document.addEventListener('ouryear:newyear-close', () => {
+    if (!gate.isConnected || !busy) return;
+    busy = false;
+    input.readOnly = false;
+    submit.disabled = false;
+    gate.removeAttribute('aria-busy');
+    setFeedback('', '');
+    submitText.textContent = '答对了，就翻开';
+    requestAnimationFrame(() => {
+      if (!gate.isConnected) return;
+      input.focus({ preventScroll: true });
+      input.select();
+    });
   });
 
   // Keep keyboard focus inside the invitation until the answer is right.

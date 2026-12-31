@@ -24,7 +24,7 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const ctx = canvas.getContext('2d');
 
-  let open = false, kind = 'idle', realRun = false, realDone = false, pendingLaunch = false;
+  let open = false, kind = 'idle', realRun = false, realDone = false, pendingLaunch = false, gateEntry = false;
   let countStart = 0, countEnd = 0, countShown = -1, raf = 0, lastTs = 0, opener = null;
   let W = 1, H = 1, DPR = 1, stars = [], dust = [], sparks = [], petals = [], sprites = null;
   let currentUrl = '';
@@ -127,7 +127,7 @@
   }
   function stopLoop() { cancelAnimationFrame(raf); raf = 0; lastTs = 0; }
   function resetVisuals() {
-    stopLoop(); kind = 'idle'; realRun = false; countStart = 0; countEnd = 0; countShown = -1; pendingLaunch = false;
+    stopLoop(); kind = 'idle'; realRun = false; gateEntry = false; countStart = 0; countEnd = 0; countShown = -1; pendingLaunch = false;
     canvas.hidden = true; dust = []; sparks = []; petals = []; ring.style.setProperty('--sweep', '100');
     phase.dataset.stage = 'idle'; phase.classList.remove('is-leaving'); goBtn.hidden = true;
     delete document.documentElement.dataset.newYearCount; delete document.documentElement.dataset.newYearTarget;
@@ -139,6 +139,8 @@
     resetVisuals(); phase.hidden = false; phase.removeAttribute('aria-hidden'); phase.classList.add('is-open'); open = true;
     document.documentElement.classList.add('newyear-open');
     [$('book'), $('siteHead'), $('rail'), $('readProgress'), document.querySelector('.skip-link')].forEach((el) => { if (el) el.inert = true; });
+    const invite = $('inviteGate');
+    if (invite) { invite.inert = true; invite.setAttribute('aria-hidden', 'true'); }
     phase.focus({ preventScroll: true });
   }
   function hideOverlay() {
@@ -148,6 +150,8 @@
     if (beforeMidnight) realDone = false;
     document.documentElement.classList.remove('newyear-open');
     [$('book'), $('siteHead'), $('rail'), $('readProgress'), document.querySelector('.skip-link')].forEach((el) => { if (el) el.inert = false; });
+    const invite = $('inviteGate');
+    if (invite) { invite.inert = false; invite.removeAttribute('aria-hidden'); }
     live.textContent = '';
     const back = opener && opener.isConnected && !opener.closest('[inert]') ? opener : $('previewBtn');
     if (back && typeof back.focus === 'function') back.focus({ preventScroll: true });
@@ -159,7 +163,7 @@
     const url = new URL('assets/whale/whale-2027.html', location.href);
     url.searchParams.set('autoplay', '1');
     if (real) url.searchParams.set('from', 'midnight');
-    else url.searchParams.set('from', 'preview');
+    else url.searchParams.set('from', gateEntry ? 'gate' : 'preview');
     return url.href;
   }
   function leaveForShow(real) {
@@ -167,7 +171,8 @@
     // Keep the original music/album URL intact; a refresh returns to the gate.
     // Session flag is only a front-end convenience for the return link, never a secret.
     try {
-      sessionStorage.setItem('ourYearReturnFinale', '1');
+      if (gateEntry) sessionStorage.removeItem('ourYearReturnFinale');
+      else sessionStorage.setItem('ourYearReturnFinale', '1');
       if (real) sessionStorage.setItem('ourYearNewYearSeenAt', String(Date.now()));
     } catch (e) {}
     document.documentElement.dataset.newYearTarget = url;
@@ -188,18 +193,18 @@
     document.documentElement.dataset.newYearTarget = showUrl(real);
     leaveForShow(real);
   }
-  function beginCountdown(real) {
-    if (!isBookOpen()) return;
+  function beginCountdown(real, fromGate) {
+    if (!fromGate && !isBookOpen()) return;
     if (!open) showOverlay();
     stopLoop();
-    kind = 'countdown'; realRun = !!real; realDone = realDone || real; pendingLaunch = false;
+    kind = 'countdown'; realRun = !!real; gateEntry = !!fromGate; realDone = realDone || real; pendingLaunch = false;
     const now = Date.now();
     countStart = now; countEnd = real ? target : now + COUNTDOWN; countShown = -1;
     phase.dataset.stage = 'countdown'; phase.classList.remove('is-leaving'); goBtn.hidden = true;
     goBtn.textContent = '点这里去放烟花';
-    mode.textContent = real ? '新岁将至 · 零点倒数' : '新岁焰火 · 预览';
-    label.textContent = real ? '一年，就走到这里了。' : '先看一场，属于我们的新岁焰火。';
-    setStatus('最后 5 秒，一起等零点。');
+    mode.textContent = real ? '新岁将至 · 零点倒数' : (gateEntry ? '新岁焰火 · 马上开始' : '新岁焰火 · 预览');
+    label.textContent = real ? '一年，就走到这里了。' : (gateEntry ? '小圆，一起看一场新岁焰火。' : '先看一场，属于我们的新岁焰火。');
+    setStatus(real ? '最后 5 秒，一起等零点。' : '五秒后，一起看我们的新岁焰火。');
     canvas.hidden = false; prepareSprites(); fitCanvas(); dust = []; sparks = []; petals = []; seedDust(125);
     showNumber(Math.max(1, Math.min(5, Math.ceil((countEnd - now) / 1000)))); syncRing(now); updateParticles(16.67); drawParticles(performance.now());
     lastTs = 0; raf = requestAnimationFrame(countFrame);
@@ -228,6 +233,13 @@
     if (!isBookOpen() || document.hidden || open || kind === 'launching') return;
     if (document.querySelector('#inviteGate') || document.querySelector('#cinema:not([hidden]), #lightbox:not([hidden])')) return;
     beginCountdown(false);
+  }
+  // 从暗号卡输入“小圆”后调用：不依赖相册已解锁，直接开始完整五秒粒子倒数，
+  // 结束后沿用同一标签页自动进入《鲸过零点》。返回 true 表示倒数确实开始了。
+  function startFromGate() {
+    if (open || kind === 'launching' || !document.getElementById('inviteGate')) return false;
+    beginCountdown(false, true);
+    return kind === 'countdown';
   }
 
   /* ---------- Events ---------- */
@@ -277,6 +289,7 @@
   setInterval(pollMidnight, 80); pollMidnight();
   window.OurYearNewYear = {
     preview,
+    startFromGate,
     replay: () => preview(),
     claimsMidnight: () => true,
     getState: () => ({ open, kind, realRun, realDone, countShown, target, countStart, countEnd, name: cue.name, hope: cue.hope, stage: phase.dataset.stage })
