@@ -1,5 +1,5 @@
 /*
- * 一页 · 一年 — 故事数据（小圆 & 小刚的 2026）
+ * 一页 · 一年 — 故事数据（致宝的 2026，署名小刚）
  * ------------------------------------------------------------
  * 照片：用户提供的 D:\iPhone照片\2026年 内文件与本次会话上传的五月合照；
  *       网页使用 assets/photos/*.webp（已剥离 EXIF/位置等元数据），原件不动。
@@ -14,9 +14,10 @@
  *    没有把任何想象写成已核实的她的原话或共同事件。允许用户后续继续校正。
  *  - 五月合照来自本次上传附件；无原始拍摄时间，只按五月归档，不伪造日期。
  *  - 10 月含一张带「AI生成」水印的红色祝福卡片；IMG_1641 为私密健康截图，未纳入。
- *  - 带原始相机 EXIF 的：IMG_1419(2026-07-04 22:06:18+08)、IMG_1937(2026-11-15 21:22:31+08)、IMG_1976(2026-11-21 18:01:20+08)。
- *  - 带截图内嵌元数据的：IMG_0805、IMG_1145、IMG_1587、IMG_1827；不当作相机原始拍摄时间。
- *  - 其余图片仅有文件修改时间或没有时间；相应章节写「归档」或「待确认」。
+ *  - 有原生日期的三张相机照片：2026-07-04 22:06:18、2026-11-15 21:22:31、2026-11-21 18:01:20。
+ *  - 有一月、三月、九月、十月四个时间点的通话或生活记录；其余只按月份收入相册。
+ *  - 页面上不显示未经证实的日期，也不保留临时校验文字；只有月份与真实时间点。
+ *  - 入场暗号“池故”仅在 gate.js；页面内署名与日常称呼用小刚，二者用途不同。
  */
 window.OUR_YEAR = {
   demo: false,
@@ -33,7 +34,7 @@ window.OUR_YEAR = {
     edition: 'VOL. 01 · 2026 — 2027',
     titleLines: [{ text: '这一年，' }, { text: '镜头里都是你。', highlight: '都是你' }],
     subtitle: '2026 · 小刚写给宝贝的年度相册',
-    musicNote: '搭配音乐，慢慢翻',
+    musicNote: '《一格格》为你播放',
     cta: '翻开我们的 2026',
     scrollHint: 'SCROLL TO REMEMBER',
     sticker: '写给宝的 · 年度存档',
@@ -68,7 +69,7 @@ window.OUR_YEAR = {
   chapters: [
     {
       id: 'january', month: 1, monthEn: 'JANUARY', tone: 'frost', layout: 'editorial',
-      dateLabel: '归档 · 2026.01', dateNote: '部分拍摄时间待确认',
+      dateLabel: '一月 · 2026', dateNote: '',
       kicker: '一月的镜头里，是刚开始的一年',
       titleLines: [{ text: '一月的宝，' }, { text: '可爱藏不住。', accent: true }],
       body: [
@@ -78,14 +79,14 @@ window.OUR_YEAR = {
       pullquote: '一月的存档，从可爱的你开始。',
       detail: '放大这一月 · 3 张',
       photos: [
-        { src: 'assets/photos/jan_plush.webp', alt: '小圆抱着蓝灰色的毛绒玩偶近景', caption: '抱着玩偶的宝贝，可爱加倍。', reelLine: '一月的第一眼，是抱着玩偶的宝贝。', reelNote: '新年的第一份甜，是宝凑近镜头的样子。', reelDate: '归档至 2026.01 · 日期待确认' },
-        { src: 'assets/photos/jan_smile.webp', alt: '白衬衫黑色背心、低头笑的女孩', caption: '低头的那一下，笑得很甜。', reelLine: '你一低头，我的心也跟着软了。', reelNote: '这张笑，我想放在一月的第一页。', reelDate: '归档至 2026.01 · 日期待确认' },
-        { src: 'assets/photos/jan_midnight-call.webp', alt: '一月一日零时的视频通话截图，小圆在主画面，小刚在右上角小窗', caption: '一月一日的零点，视频里的我们。', reelLine: '零点的视频里，有宝，也有小刚。', reelNote: '截图内嵌时间是 2026 年 1 月 1 日 00:00:01，像一张特别的新年合照。', reelDate: '2026.01.01 00:00:01 · 截图内嵌时间' }
+        { src: 'assets/photos/jan_plush.webp', alt: '小圆抱着蓝灰色的毛绒玩偶近景', caption: '抱着玩偶的宝贝，可爱加倍。', reelLine: '一月的第一眼，是抱着玩偶的宝贝。', reelNote: '新年的第一份甜，是宝凑近镜头的样子。', reelDate: '' },
+        { src: 'assets/photos/jan_smile.webp', alt: '白衬衫黑色背心、低头笑的女孩', caption: '低头的那一下，笑得很甜。', reelLine: '你一低头，我的心也跟着软了。', reelNote: '这张笑，我想放在一月的第一页。', reelDate: '' },
+        { src: 'assets/photos/jan_midnight-call.webp', alt: '一月一日零时的视频通话截图，小圆在主画面，小刚在右上角小窗', caption: '一月一日的零点，视频里的我们。', reelLine: '零点的视频里，有宝，也有小刚。', reelNote: '2026 年 1 月 1 日零点，视频里的那一刻，像一张特别的新年合照。', reelDate: '2026.01.01 00:00:01' }
       ]
     },
     {
       id: 'february', month: 2, monthEn: 'FEBRUARY', tone: 'blush', layout: 'reverse',
-      dateLabel: '归档 · 2026.02', dateNote: '具体拍摄日期待确认',
+      dateLabel: '二月 · 2026', dateNote: '',
       kicker: '二月，是双倍的可爱暴击',
       titleLines: [{ text: '猫耳和蝴蝶结，' }, { text: '都很适合宝贝。', accent: true }],
       body: [
@@ -101,7 +102,7 @@ window.OUR_YEAR = {
     },
     {
       id: 'march', month: 3, monthEn: 'MARCH', tone: 'sage', layout: 'collage',
-      dateLabel: '2026.03.13 18:46', dateNote: '截图内嵌时间',
+      dateLabel: '2026.03.13 18:46', dateNote: '',
       kicker: '三月，白色花束和你的笑',
       titleLines: [{ text: '花很好看，' }, { text: '但你笑起来更好看。', accent: true }],
       body: [
@@ -116,7 +117,7 @@ window.OUR_YEAR = {
     },
     {
       id: 'april', month: 4, monthEn: 'APRIL', tone: 'mist', layout: 'editorial',
-      dateLabel: '归档 · 2026.04', dateNote: '具体拍摄日期待确认',
+      dateLabel: '四月 · 2026', dateNote: '',
       kicker: '四月，有一块屏幕里的可爱',
       titleLines: [{ text: '四月的小记录，' }, { text: '游戏里的可爱宝贝。', accent: true }],
       body: [
@@ -131,7 +132,7 @@ window.OUR_YEAR = {
     },
     {
       id: 'may', month: 5, monthEn: 'MAY', tone: 'tide', tint: 'garden', layout: 'reverse', visualLayout: 'panorama',
-      dateLabel: '归档 · 2026.05', dateNote: '五月合照 · 具体拍摄日待确认',
+      dateLabel: '五月 · 2026', dateNote: '',
       kicker: '五月，补上最珍贵的一张合照',
       titleLines: [{ text: '五月这一页，' }, { text: '终于有了我们。', accent: true }],
       body: [
@@ -141,12 +142,12 @@ window.OUR_YEAR = {
       pullquote: '五月的空白，被“我们”填满了。',
       detail: '放大五月的合照',
       photos: [
-        { src: 'assets/photos/may_group.webp', fit: 'natural', alt: '小圆、小刚和一位小朋友在绿植与彩色墙面前抬头看镜头的合照', caption: '五月的合照：宝、小刚，还有身旁的小朋友。', reelLine: '五月的空白，被我们站在一起的这一张填满了。', reelNote: '绿植、彩色墙面与花纹地毯，还有宝和小刚同框的这一瞬。', reelDate: '归档至 2026.05 · 拍摄日期待确认' }
+        { src: 'assets/photos/may_group.webp', fit: 'natural', alt: '小圆、小刚和一位小朋友在绿植与彩色墙面前抬头看镜头的合照', caption: '五月的合照：宝、小刚，还有身旁的小朋友。', reelLine: '五月的空白，被我们站在一起的这一张填满了。', reelNote: '绿植、彩色墙面与花纹地毯，还有宝和小刚同框的这一瞬。', reelDate: '' }
       ]
     },
     {
       id: 'june', month: 6, monthEn: 'JUNE', tone: 'summer', layout: 'collage',
-      dateLabel: '归档 · 2026.06', dateNote: '四张自拍 · 具体日期待确认',
+      dateLabel: '六月 · 2026', dateNote: '',
       kicker: '六月，一组暗调氛围感',
       titleLines: [{ text: '安安静静的，' }, { text: '也闪闪发光。', accent: true }],
       body: [
@@ -165,7 +166,7 @@ window.OUR_YEAR = {
     },
     {
       id: 'july', month: 7, monthEn: 'JULY', tone: 'dusk', layout: 'editorial',
-      dateLabel: '归档 · 2026.07', dateNote: '其中 1 张有相机原始 EXIF',
+      dateLabel: '七月 · 2026', dateNote: '',
       kicker: '七月，夜宵和认真吃饭的日常',
       titleLines: [{ text: '美食和可爱的宝，' }, { text: '都让人开心。', accent: true }],
       body: [
@@ -175,13 +176,13 @@ window.OUR_YEAR = {
       pullquote: '好好吃饭的人，很认真地在生活。',
       detail: '放大这一月 · 2 张',
       photos: [
-        { src: 'assets/photos/jul_snack.webp', alt: '夜宵桌前捧着食物、笑着回头看的女孩', caption: '七月四日的这一份小开心。', reelLine: '夜宵要趁热吃，可爱要立刻保存。', reelNote: '很有生活气息的一张：手里有吃的，脸上有笑。', reelDate: '2026.07.04 22:06:18 · 相机原始 EXIF' },
-        { src: 'assets/photos/jul_meal.webp', alt: '白色餐盘里的餐食照片', caption: '这一餐，配色还不错。', reelLine: '认真吃饭的日常，也拍下来记一笔。', reelNote: '这张来源于七月的文件。具体是哪个傍晚，等小圆告诉小刚。', reelDate: '归档至 2026.07 · 拍摄日期待确认' }
+        { src: 'assets/photos/jul_snack.webp', alt: '夜宵桌前捧着食物、笑着回头看的女孩', caption: '七月四日的这一份小开心。', reelLine: '夜宵要趁热吃，可爱要立刻保存。', reelNote: '很有生活气息的一张：手里有吃的，脸上有笑。', reelDate: '2026.07.04 22:06:18' },
+        { src: 'assets/photos/jul_meal.webp', alt: '白色餐盘里的餐食照片', caption: '这一餐，配色还不错。', reelLine: '认真吃饭的日常，也拍下来记一笔。', reelNote: '认真吃饭的日常，也拍下来记一笔。', reelDate: '' }
       ]
     },
     {
       id: 'august', month: 8, monthEn: 'AUGUST', tone: 'citrus', layout: 'reverse',
-      dateLabel: '归档 · 2026.08', dateNote: '具体拍摄日期待确认',
+      dateLabel: '八月 · 2026', dateNote: '',
       kicker: '八月，甜度很高的粉色',
       titleLines: [{ text: '八月是粉色，' }, { text: '还有可爱的宝贝。', accent: true }],
       body: [
@@ -196,7 +197,7 @@ window.OUR_YEAR = {
     },
     {
       id: 'september', month: 9, monthEn: 'SEPTEMBER', tone: 'honey', layout: 'collage',
-      dateLabel: '2026.09.12 21:55', dateNote: '截图内嵌时间',
+      dateLabel: '2026.09.12 21:55', dateNote: '',
       kicker: '九月，隔着屏幕见一面',
       titleLines: [{ text: '想念隔着屏幕，' }, { text: '也藏不住。', accent: true }],
       body: [
@@ -211,7 +212,7 @@ window.OUR_YEAR = {
     },
     {
       id: 'october', month: 10, monthEn: 'OCTOBER', tone: 'maple', layout: 'editorial',
-      dateLabel: '归档 · 2026.10', dateNote: '一张鬼脸，一张祝福 · 日期部分待确认',
+      dateLabel: '十月 · 2026', dateNote: '',
       kicker: '十月，把日常生活和美好祝愿都收藏',
       titleLines: [{ text: '有可可爱爱，' }, { text: '也有好好祝福。', accent: true }],
       body: [
@@ -221,13 +222,13 @@ window.OUR_YEAR = {
       pullquote: '十月的愿望很简单：你开心就好。',
       detail: '放大这一月 · 2 张',
       photos: [
-        { src: 'assets/photos/oct_call.webp', alt: '十月视频通话截图，女孩戴眼镜贴近镜头，右上角为男生的小画面', caption: '搞笑表情，和那边笑得很开心的我。', reelLine: '你在这里做鬼脸，我在这里偷偷笑。', reelNote: '十月四日的这张，是很真实又很亲近的一格。', reelDate: '2026.10.04 14:34:01 · 截图内嵌时间' },
-        { src: 'assets/photos/oct_card.webp', alt: 'AI生成的中式红色祝福卡片，上书十全十美、平安喜乐', caption: '十全十美，平安喜乐。', reelLine: '把好彩头留给你，把祝福写进相册。', reelNote: '这张图片上有 AI 生成水印。十月收录了一页红红火火的祝福。', reelDate: '归档至 2026.10 · 制图时间待确认' }
+        { src: 'assets/photos/oct_call.webp', alt: '十月视频通话截图，女孩戴眼镜贴近镜头，右上角为男生的小画面', caption: '搞笑表情，和那边笑得很开心的我。', reelLine: '你在这里做鬼脸，我在这里偷偷笑。', reelNote: '十月四日的这张，是很真实又很亲近的一格。', reelDate: '2026.10.04 14:34:01' },
+        { src: 'assets/photos/oct_card.webp', alt: 'AI生成的中式红色祝福卡片，上书十全十美、平安喜乐', caption: '十全十美，平安喜乐。', reelLine: '把好彩头留给你，把祝福写进相册。', reelNote: '这张图片上有 AI 生成水印。十月收录了一页红红火火的祝福。', reelDate: '' }
       ]
     },
     {
       id: 'november', month: 11, monthEn: 'NOVEMBER', tone: 'ember', layout: 'reverse',
-      dateLabel: '2026.11.15 / 11.17 / 11.21', dateNote: '相机 EXIF 与截图内嵌时间',
+      dateLabel: '2026.11.15 / 11.17 / 11.21', dateNote: '',
       kicker: '十一月，甜品、晚间通话和贴贴',
       titleLines: [{ text: '甜品很甜，' }, { text: '比不过我和宝同框。', accent: true }],
       body: [
@@ -238,14 +239,14 @@ window.OUR_YEAR = {
       pullquote: '相册翻到最后，最喜欢“我们”这一格。',
       detail: '放大这一月 · 3 张',
       photos: [
-        { src: 'assets/photos/nov_us.webp', alt: '两个人的俯拍合照，都戴眼镜，挨得很近', caption: '十一月二十一日，我们同框。', reelLine: '这是我最喜欢的一张：我们。', reelNote: '相机原始记录：2026 年 11 月 21 日 18:01，两人都穿紫色系毛衣，挨得很近。', reelDate: '2026.11.21 18:01:20 · 相机原始 EXIF' },
-        { src: 'assets/photos/nov_dessert.webp', alt: '两人的手各举一份白色甜点，一份撒有开心果碎', caption: '十一月十五日的两份甜点，宝贝一份，小刚一份。', reelLine: '甜品一人一份，开心也一人一份。', reelNote: '白色奶油和开心果碎，甜点也要成双成对地出现。', reelDate: '2026.11.15 21:22:31 · 相机原始 EXIF' },
-        { src: 'assets/photos/nov_call.webp', alt: '十一月视频通话截图，小刚在这头笑，小圆在右上角的小窗', caption: '十一月十七日，通话里笑得眼睛都眯了。', reelLine: '睡前看到宝贝的脸，就很开心。', reelNote: '镜头这边是小刚，上面小窗里是小圆。嘴角咧这么高，自己都没意识到。', reelDate: '2026.11.17 22:15:33 · 截图内嵌时间' }
+        { src: 'assets/photos/nov_us.webp', alt: '两个人的俯拍合照，都戴眼镜，挨得很近', caption: '十一月二十一日，我们同框。', reelLine: '这是我最喜欢的一张：我们。', reelNote: '相机原始记录：2026 年 11 月 21 日 18:01，两人都穿紫色系毛衣，挨得很近。', reelDate: '2026.11.21 18:01:20' },
+        { src: 'assets/photos/nov_dessert.webp', alt: '两人的手各举一份白色甜点，一份撒有开心果碎', caption: '十一月十五日的两份甜点，宝贝一份，小刚一份。', reelLine: '甜品一人一份，开心也一人一份。', reelNote: '白色奶油和开心果碎，甜点也要成双成对地出现。', reelDate: '2026.11.15 21:22:31' },
+        { src: 'assets/photos/nov_call.webp', alt: '十一月视频通话截图，小刚在这头笑，小圆在右上角的小窗', caption: '十一月十七日，通话里笑得眼睛都眯了。', reelLine: '睡前看到宝贝的脸，就很开心。', reelNote: '镜头这边是小刚，上面小窗里是小圆。嘴角咧这么高，自己都没意识到。', reelDate: '2026.11.17 22:15:33' }
       ]
     },
     {
       id: 'december', month: 12, monthEn: 'DECEMBER', tone: 'winterberry', layout: 'collage',
-      dateLabel: '归档 · 2026.12', dateNote: '年末的可爱合集 · 日期待确认',
+      dateLabel: '十二月 · 2026', dateNote: '',
       kicker: '十二月，把这组照片放在年尾',
       titleLines: [{ text: '年末的愿望：' }, { text: '继续有你的照片可以存。', accent: true }],
       body: [

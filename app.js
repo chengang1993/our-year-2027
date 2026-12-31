@@ -1,6 +1,6 @@
 /*
  * 一页 · 一年  /  Our Year in Pages
- * Vanilla JS. No build step, no network requests, no analytics.
+ * Vanilla JS. No build step, no analytics. Song: local assets/music/yigege.m4a.
  * Content lives in story.js; this file only turns it into a reading experience.
  */
 (function () {
@@ -413,7 +413,7 @@
     if (el) el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   });
 
-  const observed = $$('.reveal, .overture, .chapter, .little-things, .letter, .echoes');
+  const observed = $$('.reveal, .overture, .chapter, .little-things, .letter, .echoes').filter((el) => !(el.classList.contains('reveal') && el.closest('.echoes')));
   const revealSet = new Set(observed);
   if ('IntersectionObserver' in window && !reducedMotion) {
     const revealObs = new IntersectionObserver((entries) => {
@@ -684,124 +684,10 @@
   });
 
   /* ======================================================================
-     MUSIC · a small original music-box waltz, synthesized locally
+     MUSIC · supplied track 《一格格》 (assets/music/yigege.m4a)
+     Control logic lives in music.js; it begins with the successful gate
+     submission. The previous synthesized music-box waltz is retired.
      ====================================================================== */
-  const music = (function () {
-    const btn = $('#musicBtn');
-    const cover = $('#cover');
-    let ctx = null, master = null, reverb = null, timer = null, nextTime = 0, step = 0, playing = false;
-    const EIGHTH = 60 / 68 / 2; // 68 bpm, flowing eighth-note arpeggio
-    // D major / B minor colours: warm, gentle, a little nostalgic.
-    const bars = [
-      { bass: 38, notes: [62, 66, 69, 73, 69, 66, 64, 66] },  // Dmaj7 colour
-      { bass: 35, notes: [59, 62, 66, 71, 66, 62, 61, 62] },  // Bm colour
-      { bass: 43, notes: [55, 59, 62, 66, 71, 66, 64, 62] },  // Gmaj7 colour
-      { bass: 45, notes: [57, 61, 64, 69, 66, 64, 61, 64] }   // A(add9) colour
-    ];
-    const melody = {
-      6: 78, 7: 74, 14: 78, 18: 81, 22: 78, 30: 76, 34: 81, 38: 78, 46: 71, 50: 73
-    };
-    function midiHz(n) { return 440 * Math.pow(2, (n - 69) / 12); }
-    function init() {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
-      ctx = new AC();
-      master = ctx.createGain(); master.gain.value = 0;
-      const limiter = ctx.createDynamicsCompressor ? ctx.createDynamicsCompressor() : null;
-      if (limiter) { limiter.threshold.value = -16; limiter.knee.value = 18; limiter.ratio.value = 3; limiter.attack.value = 0.008; limiter.release.value = 0.25; master.connect(limiter); limiter.connect(ctx.destination); }
-      else master.connect(ctx.destination);
-      reverb = ctx.createConvolver();
-      const len = Math.floor(ctx.sampleRate * 2.4);
-      const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = ir.getChannelData(ch);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
-      }
-      reverb.buffer = ir;
-      const wet = ctx.createGain(); wet.gain.value = 0.23;
-      reverb.connect(wet); wet.connect(master);
-      return true;
-    }
-    function voice(freq, at, dur, vol, kind, pan) {
-      if (!ctx) return;
-      const osc = ctx.createOscillator(); const g = ctx.createGain();
-      osc.type = kind || 'sine'; osc.frequency.value = freq;
-      osc.connect(g);
-      if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan || 0; g.connect(p); p.connect(master); g.connect(reverb); }
-      else { g.connect(master); g.connect(reverb); }
-      g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), at + 0.014);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-      osc.start(at); osc.stop(at + dur + 0.04);
-      return { osc, g };
-    }
-    function note(n, at, vol, dur) {
-      const f = midiHz(n);
-      voice(f, at, dur || 2.65, vol, 'sine', (Math.random() - 0.5) * 0.38);
-      voice(f * 2.002, at, (dur || 2.65) * 0.52, vol * 0.17, 'sine', (Math.random() - 0.5) * 0.42);
-      voice(f * 3.01, at, 0.38, vol * 0.026, 'sine', 0);
-    }
-    function scheduleStep(s, at) {
-      const barIndex = Math.floor(s / 8) % bars.length, pos = s % 8;
-      const bar = bars[barIndex];
-      if (pos === 0) {
-        // soft pad for the bar
-        [bar.bass + 24, bar.notes[1], bar.notes[2]].forEach((n, k) => {
-          const f = midiHz(n);
-          const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = (k - 1) * 2.3;
-          const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(0.024, at + 0.55); g.gain.linearRampToValueAtTime(0.016, at + 1.8); g.gain.linearRampToValueAtTime(0.0001, at + EIGHTH * 8 + 0.7);
-          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 760;
-          o.connect(lp); lp.connect(g); g.connect(master); g.connect(reverb); o.start(at); o.stop(at + EIGHTH * 8 + 0.8);
-        });
-        voice(midiHz(bar.bass), at, 4.8, 0.1, 'sine', -0.04);
-        voice(midiHz(bar.bass + 12), at, 3.6, 0.036, 'sine', 0.04);
-      }
-      const arpVol = pos === 0 || pos === 4 ? 0.135 : (pos === 2 || pos === 6 ? 0.085 : 0.068);
-      note(bar.notes[pos], at + 0.008, arpVol, 2.35 + (pos === 0 ? 0.4 : 0));
-      // a sparse, bell-like top line.
-      const loop = Math.floor(s / 32);
-      if (melody[s % 32]) note(melody[s % 32], at + 0.022, 0.073, 3.3);
-      else if (loop % 2 === 1 && (pos === 2 || pos === 6)) note(bar.notes[(pos + 3) % 8] + 24, at + 0.018, 0.028, 2.8);
-    }
-    function tick() {
-      if (!ctx || !playing) return;
-      while (nextTime < ctx.currentTime + 0.35) {
-        scheduleStep(step, nextTime);
-        nextTime += EIGHTH;
-        step = (step + 1) % 64;
-      }
-    }
-    function setUi() {
-      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-      btn.setAttribute('aria-label', playing ? '关闭背景音乐' : '播放背景音乐');
-      btn.title = playing ? '暂停音乐' : '播放一段原创作曲的音乐盒';
-      cover.classList.toggle('is-playing', playing);
-      $('.pill-btn__text', btn).textContent = playing ? '暂停' : '音乐';
-    }
-    async function play() {
-      if (!ctx) { if (!init()) return; }
-      try { await ctx.resume(); } catch (err) { return; }
-      playing = true; step = 0; nextTime = ctx.currentTime + 0.1;
-      const t = ctx.currentTime;
-      master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
-      master.gain.exponentialRampToValueAtTime(0.48, t + 0.7);
-      clearInterval(timer); timer = setInterval(tick, 70); tick();
-      setUi();
-    }
-    function pause() {
-      if (!ctx) return;
-      playing = false; clearInterval(timer);
-      const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + 0.32);
-      setUi();
-    }
-    btn.addEventListener('click', () => { if (playing) pause(); else play(); });
-    document.addEventListener('visibilitychange', () => {
-      if (!ctx || !playing) return;
-      if (document.hidden) { ctx.suspend(); } else { ctx.resume(); ctx.resume().then(() => { nextTime = ctx.currentTime + 0.12; if (ctx.currentTime > nextTime) nextTime = ctx.currentTime + 0.12; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.setTargetAtTime(0.48, t, 0.12); }); }
-    });
-    setUi();
-    return { play, pause, isPlaying: () => playing };
-  })();
 
   /* ======================================================================
      FINALE · real local countdown + additive canvas fireworks
@@ -1308,15 +1194,24 @@
      Optional chat-echo.js; never fetches live chat, never shows full logs.
      ====================================================================== */
   let echoMotion = null;
+  function installEchoReveal(section) {
+    const reveals = $$('.reveal', section);
+    if ('IntersectionObserver' in window && !reducedMotion) {
+      const echoRevealObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); echoRevealObs.unobserve(entry.target); } });
+      }, { threshold: 0.08 });
+      reveals.forEach((el) => echoRevealObs.observe(el));
+    } else reveals.forEach((el) => el.classList.add('is-visible'));
+  }
   (function renderEchoes() {
     const data = window.OUR_YEAR_CHAT;
     const section = $('#echoes');
     if (!data || !Array.isArray(data.messages) || !data.messages.length || !section) return;
-    section.hidden = false;
     const nameA = couple.name || '小圆';
     const nameB = couple.from || '小刚';
     const phrases = data.messages.filter((m) => m && typeof m.text === 'string' && m.text.length <= 16);
     if (!phrases.length) { section.hidden = true; return; }
+    section.hidden = false;
     // Two typing colours: hers (珊瑚), his (暖金). Both are high contrast on the midnight vellum.
     const palette = [{ skin: 'coral', name: nameA, mark: '她' }, { skin: 'gold', name: nameB, mark: '他' }];
     const meta = data.summary && data.summary.textMessages ? data.summary.textMessages : null;
@@ -1326,18 +1221,24 @@
       return { from: m.from, text: m.text, count: Number(m.count) || 0, kind: person };
     };
     const normalized = phrases.map(quote);
+    const interleaved = [];
+    const kindLists = [normalized.filter((m) => m.kind === 0), normalized.filter((m) => m.kind === 1)];
+    for (let k = 0; k < Math.max(kindLists[0].length, kindLists[1].length); k++) {
+      for (const list of kindLists) { if (list[k]) interleaved.push(list[k]); }
+    }
+    const countA = kindLists[0].length, countB = kindLists[1].length;
     section.innerHTML =
       '<div class="echo__inner">' +
         '<div class="echo__head reveal">' +
           '<p class="echo__overline"><i></i> ECHOES FROM OUR CHATS <i></i></p>' +
-          '<span class="echo__kicker">聊天回声 · ' + range + '</span>' +
+          '<span class="echo__kicker">聊天回声 · ' + range + ' · 摘录 ' + normalized.length + ' 句</span>' +
           '<h2 class="echo__title" id="echoTitle">有些话，<span>说着说着就习惯了。</span></h2>' +
-          '<p class="echo__lede">小圆的早安，小刚的到家了，还有两个人的口头禅。<br>这些话，在我们的聊天里出现过很多很多次。</p>' +
+          '<p class="echo__lede">小圆的早安，小刚的到家了，还有两个人的口头禅。<br>选了 ' + normalized.length + ' 句我们常说的话，每一句都有真实的次数。</p>' +
         '</div>' +
         '<div class="echo__legend reveal">' +
           palette.map((p) => '<span class="echo__legend-item echo__legend-item--' + p.skin + '"><i></i>' + esc(p.name) + '</span>').join('') +
           '<span class="echo__legend-rule" aria-hidden="true"></span>' +
-          '<span class="echo__legend-note">' + (meta ? ('摘录的真实聊天 · ' + range.split('—')[0].trim() + ' 起') : '来自我们的真实聊天') + '</span>' +
+          '<span class="echo__legend-note">' + (meta ? '摘录的真实聊天 · 2026 全年' : '来自我们的真实聊天') + '</span>' +
         '</div>' +
         '<div class="echo__sky" id="echoSky" role="group" aria-label="来自日常聊天的滚动回声，展示原话与真实次数">' +
           '<div class="echo__orb echo__orb--one" aria-hidden="true"></div>' +
@@ -1347,16 +1248,16 @@
           '<div class="echo__bubbles" id="echoBubbles"></div>' +
         '</div>' +
         '<div class="echo__foot reveal">' +
-          '<p class="echo__stats">' + (meta ? '小圆 <span>' + esc(String(meta[nameA] || 0)) + '</span> 条 &nbsp;·&nbsp; 小刚 <span>' + esc(String(meta[nameB] || 0)) + '</span> 条文本消息' : '每一句，都来自真实的聊天') + '<small>只摘了 <b>' + normalized.length + '</b> 条，次数按整句原话统计</small></p>' +
+          '<p class="echo__stats">' + (meta ? '2026 全年共 <span>' + esc(String((meta[nameA] || 0) + (meta[nameB] || 0))) + '</span> 条文本消息 &nbsp;·&nbsp; 其中小圆 <span>' + esc(String(meta[nameA] || 0)) + '</span> 条、小刚 <span>' + esc(String(meta[nameB] || 0)) + '</span> 条' : '每一句，都来自真实的聊天') + '<small>精选 <b>' + normalized.length + '</b> 句（小圆 ' + countA + ' · 小刚 ' + countB + '），右侧是整句原话的全年频率</small></p>' +
           '<div class="echo__controls">' +
-            '<button type="button" class="echo__pause" id="echoPause" aria-pressed="false" title="暂停或继续飘屏"><svg class="echo__ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="echo__ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span id="echoPauseText">暂停飘屏</span></button>' +
-            '<span class="echo__hint">说话的人，都在这句子里</span>' +
+    '<button type="button" class="echo__pause" id="echoPause" aria-pressed="false" title="暂停或继续飘屏"><svg class="echo__ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="echo__ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span id="echoPauseText">暂停飘屏</span></button>' +
+            '<span class="echo__hint">每句都保留说话人原话</span>' +
           '</div>' +
         '</div>' +
       '</div>';
     const sky = $('#echoSky'), layer = $('#echoBubbles'), btn = $('#echoPause');
     const pauseText = $('#echoPauseText'), foot = $('.echo__foot');
-    const items = normalized.map((m, idx) => {
+    const items = interleaved.map((m, idx) => {
       const p = palette[m.kind];
       const bubble = document.createElement('div');
       bubble.className = 'echo__bubble echo__bubble--' + p.skin;
@@ -1368,26 +1269,23 @@
       return bubble;
     });
     let running = !reducedMotion, visible = false, obscured = false, raf = 0, lastTs = 0;
-    const dirLanes = [[], []];
-    normalized.forEach((m, i) => dirLanes[m.kind].push(i));
-    // Three lanes for each speaker: even lanes carry her coral bubbles left → right,
-    // odd lanes carry his gold bubbles right → left. A lane holds one bubble at a time.
-    const laneCount = 6;
-    const total = normalized.length;
-    // Readable pacing: each bubble crosses in ~10 seconds; the six lanes start one
-    // bubble every ~1.9 seconds in turn, so the whole set loops about every minute.
-    const travel = 10.4, gap = .95, slotDur = travel + gap, width = () => sky.clientWidth || 1200;
+    // Eight lane groups (4 coral, 4 gold), each with its own queue of the same speaker's phrases.
+    // Only one bubble per lane is airborne at a time; longer lists queue more phrases, never overlap.
+    const laneCount = 8, groupsPerSide = laneCount / 2;
+    const total = items.length;
+    const travel = 8.4, gap = .8, slotDur = travel + gap, width = () => sky.clientWidth || 1200;
+    const queues = Array.from({ length: laneCount }, () => []);
     const nextLane = [0, 0];
-    const timing = [];
-    let maxPerLane = 1;
-    normalized.forEach((m, i) => {
-      const kindOrder = nextLane[m.kind]++;
-      const lane = m.kind === 0 ? (kindOrder % 3) * 2 : (kindOrder % 3) * 2 + 1;
-      const slotIndex = Math.floor(kindOrder / 3);
-      maxPerLane = Math.max(maxPerLane, slotIndex + 1);
-      timing[i] = { lane, start: slotIndex * slotDur + lane * slotDur / laneCount };
+    interleaved.forEach((m, i) => {
+      // kind 0 → lanes 0/2/4 (coral), kind 1 → lanes 1/3/5 (gold).
+      // kind 0 → lanes 0–3 (coral), kind 1 → lanes 4–7 (gold).
+      const l = m.kind * groupsPerSide + (nextLane[m.kind]++ % groupsPerSide);
+      queues[l].push(i);
     });
-    const loopDur = maxPerLane * slotDur;
+    const timing = [];
+    // Each lane is phase-shifted, so a new bubble enters every ~1.15s instead of all lanes at once.
+    queues.forEach((arr, lane) => arr.forEach((itemIndex, order) => { timing[itemIndex] = { lane, start: order * slotDur + lane * slotDur / laneCount }; }));
+    const loopDur = Math.max(...queues.map((arr) => arr.length)) * slotDur;
     const measure = (bubble) => {
       const w = bubble.offsetWidth || 240, h = bubble.offsetHeight || 56;
       return { w, h };
@@ -1395,7 +1293,7 @@
     const relayout = () => {
       // Lane positions are recalculated on resize; bubbles already flying are adjusted by CSS variable --sky-w.
       const H = sky.clientHeight || 560;
-      const pad = 10, top = 13, bottom = 30;
+      const top = 10, bottom = 24;
       const usableH = Math.max(160, H - top - bottom - 56);
       // Six gently curved tracks; vertical positions are fitted to the real bubble height.
       items.forEach((bubble, i) => {
@@ -1416,11 +1314,11 @@
       if (running && visible && !obscured) raf = requestAnimationFrame(update);
     };
     // Start mid-flight so the first screen already shows an unhurried conversation.
-    let elapsed = travel * 1.35;
+    let elapsed = travel * 0.72;
     const paint = () => {
       const W = width();
       items.forEach((bubble, i) => {
-        const b = normalized[i];
+        const b = items[i];
         const age = ((elapsed - timing[i].start) % loopDur + loopDur) % loopDur;
         // Each lane has a short breathing gap before its next line, so boxes never collide.
         if (age > travel) {
@@ -1458,16 +1356,10 @@
     };
     relayout();
     // Keep a literal copy of the selected phrases in the DOM for screen readers / find-in-page.
-    layer.setAttribute('aria-label', '精选聊天短句：' + normalized.map((m) => m.from + '：' + m.text + '（' + m.count + ' 次）').join('；'));
+    layer.setAttribute('aria-label', '精选聊天短句（共 ' + normalized.length + ' 句）：' + normalized.map((m) => m.from + '：' + m.text + '（' + m.count + ' 次）').join('；'));
     layer.setAttribute('role', 'img');
     layer.querySelectorAll('.echo__bubble').forEach((b) => { b.setAttribute('aria-hidden', 'true'); });
-    const reveals = $$('.reveal', section);
-    if ('IntersectionObserver' in window && !reducedMotion) {
-      const echoRevealObs = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); echoRevealObs.unobserve(entry.target); } });
-      }, { threshold: 0.08 });
-      reveals.forEach((el) => echoRevealObs.observe(el));
-    } else reveals.forEach((el) => el.classList.add('is-visible'));
+    installEchoReveal(section);
     // On narrow screens bubble font and padding shrink, so remeasure after fonts load.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { relayout(); if (reducedMotion) paint(); });
     window.addEventListener('resize', () => { relayout(); if (!raf && running) wake(); });
