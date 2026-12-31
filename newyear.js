@@ -171,7 +171,7 @@
     // Keep the original music/album URL intact; a refresh returns to the gate.
     // Session flag is only a front-end convenience for the return link, never a secret.
     try {
-      if (gateEntry) sessionStorage.removeItem('ourYearReturnFinale');
+      if (gateEntry) { sessionStorage.removeItem('ourYearReturnFinale'); sessionStorage.setItem('ourYearReturnFromShow', '1'); }
       else sessionStorage.setItem('ourYearReturnFinale', '1');
       if (real) sessionStorage.setItem('ourYearNewYearSeenAt', String(Date.now()));
     } catch (e) {}
@@ -287,9 +287,16 @@
   } catch (e) {}
   label.textContent = cue.name + '的新年焰火';
   setInterval(pollMidnight, 80); pollMidnight();
+  function consumeReturnFromShow() {
+    try {
+      if (sessionStorage.getItem('ourYearReturnFromShow') === '1') { sessionStorage.removeItem('ourYearReturnFromShow'); return true; }
+    } catch (e) {}
+    return false;
+  }
   window.OurYearNewYear = {
     preview,
     startFromGate,
+    consumeReturnFromShow,
     replay: () => preview(),
     claimsMidnight: () => true,
     getState: () => ({ open, kind, realRun, realDone, countShown, target, countStart, countEnd, name: cue.name, hope: cue.hope, stage: phase.dataset.stage })

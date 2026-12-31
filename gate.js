@@ -15,6 +15,7 @@
   const submit = document.getElementById('gateSubmit');
   const submitText = document.getElementById('gateSubmitText');
   const feedback = document.getElementById('gateFeedback');
+  const fromShow = window.OurYearNewYear && typeof window.OurYearNewYear.consumeReturnFromShow === 'function' ? window.OurYearNewYear.consumeReturnFromShow() : false;
   if (!gate || !form || !card || !input || !submit) return;
 
   // 用户指定：输入“池故”才能进入（页面里其他署名仍用小刚）。
@@ -155,6 +156,7 @@
 
   input.addEventListener('input', () => {
     if (busy) return;
+    if (fromShow && feedback.classList.contains('is-ok')) setFeedback('');
     if (feedback.classList.contains('is-error')) setFeedback('');
     card.classList.remove('is-wrong');
   });
@@ -191,6 +193,9 @@
   });
 
   // Focus the invitation surface itself so mobile browsers don't immediately show the keyboard.
+  if (fromShow) {
+    setFeedback('欢迎回来。想翻开相册，再写下暗号吧。', 'ok');
+  }
   requestAnimationFrame(() => {
     if (document.documentElement.classList.contains('gate-locked')) card.focus({ preventScroll: true });
   });
