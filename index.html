@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#160f18">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="一页，一年。把和你在一起的这一年，慢慢说给你听。">
+  <title>把这一年，说给你听 · 小圆 &amp; 小刚</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#overture">跳到正文</a>
+  <div class="read-progress" aria-hidden="true"><i id="readProgress"></i></div>
+
+  <header class="site-head" id="siteHead">
+    <a class="brand" href="#cover" aria-label="一页一年，回到封面">
+      <svg class="brand__mark" viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="1"/>
+        <path d="M22 31.5c-7.7-4.4-12.3-8.4-12.3-13.2 0-3.7 2.8-6.3 6.1-6.3 2.7 0 4.8 1.6 6.2 3.9 1.4-2.3 3.5-3.9 6.2-3.9 3.3 0 6.1 2.6 6.1 6.3 0 4.8-4.6 8.8-12.3 13.2z" fill="currentColor"/>
+      </svg>
+      <span class="brand__text"><b>一页 · 一年</b><small>OUR YEAR IN PAGES</small></span>
+    </a>
+    <span class="demo-tag" id="demoTag" title="当前为视觉样片：文案与照片均为占位内容">视觉样片</span>
+    <div class="head-actions">
+      <button class="pill-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="播放背景音乐">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="pill-btn__text">音乐</span>
+      </button>
+      <button class="pill-btn" id="cinemaBtn" type="button" aria-label="进入逐张照片放映模式">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+        <span class="pill-btn__text">放映</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="章节导航"></nav>
+
+  <main id="book">
+    <section class="cover" id="cover" data-surface="dark" aria-labelledby="coverTitle">
+      <div id="coverInner"></div>
+    </section>
+
+    <section class="overture" id="overture" data-surface="light" aria-labelledby="overtureHeading"></section>
+
+    <div id="story"></div>
+
+    <section class="letter" id="letter" data-surface="light" aria-labelledby="letterTitle"></section>
+
+    <section class="echoes" id="echoes" data-surface="dark" aria-labelledby="echoTitle" hidden></section>
+
+    <section class="finale" id="finale" data-surface="dark" aria-labelledby="finaleHeading">
+      <canvas class="finale__canvas" id="fireworksCanvas" aria-hidden="true"></canvas>
+      <div class="finale__stars" aria-hidden="true"></div>
+      <div class="finale__veil" aria-hidden="true"></div>
+      <div class="finale__inner" id="finaleInner"></div>
+    </section>
+  </main>
+
+  <div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-label="我们的年度放映" hidden>
+    <div class="cinema__ambient" aria-hidden="true"></div>
+    <header class="cinema__head">
+      <div class="cinema__brand">
+        <span class="cinema__rec" aria-hidden="true"></span>
+        <span>OUR YEAR · 年度放映</span>
+      </div>
+      <div class="cinema__counter" id="cinemaCounter" aria-live="polite"></div>
+      <button class="cinema__close" id="cinemaClose" type="button" aria-label="关闭放映" title="关闭（Esc）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="cinema__stage" id="cinemaStage"></div>
+    <footer class="cinema__foot">
+      <div class="cinema__progress" id="cinemaProgress" role="progressbar" aria-label="放映进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="cinemaProgressFill"></i></div>
+      <div class="cinema__controls">
+        <button class="cinema__ctl" id="cinemaPrev" type="button" aria-label="上一张（左方向键）" title="上一张 ←">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5L7.5 12l7 7M8 12h11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="cinema__ctl cinema__ctl--main" id="cinemaPlay" type="button" aria-label="暂停放映" title="暂停 / 继续（空格）">
+          <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+        </button>
+        <button class="cinema__ctl" id="cinemaNext" type="button" aria-label="下一张（右方向键）" title="下一张 →">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7M16 12H5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <p class="cinema__hint">← → 翻页 · 空格 暂停 <span class="cinema__hint-mobile">轻触左右两侧翻页</span></p>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="查看照片" hidden>
+    <button class="lightbox__close" id="lbClose" type="button" aria-label="关闭照片" title="关闭（Esc）">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <button class="lightbox__arrow lightbox__arrow--prev" id="lbPrev" type="button" aria-label="上一张照片">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5L7.5 12l7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <figure class="lightbox__figure">
+      <div class="lightbox__mat"><img id="lbImage" alt=""></div>
+      <figcaption><span id="lbContext"></span><p id="lbCaption"></p></figcaption>
+    </figure>
+    <button class="lightbox__arrow lightbox__arrow--next" id="lbNext" type="button" aria-label="下一张照片">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="lightbox__count" id="lbCount"></div>
+  </div>
+
+  <noscript><p class="noscript">这一页需要 JavaScript 才能播放。请在浏览器中启用后重新打开。</p></noscript>
+
+  <script src="story.js" defer></script>
+  <script src="chat-echo.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
